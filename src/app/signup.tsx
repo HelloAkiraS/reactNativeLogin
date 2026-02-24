@@ -1,54 +1,103 @@
-import { Button } from "@/components/button"
-import { Input } from "@/components/input"
+import { AuthLayout } from "@/components/AuthLayout"
+import { Button } from "@/components/Button"
+import { Input } from "@/components/Input"
 import { Link } from "expo-router"
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native"
+import { useRef, useState } from "react"
+import { Alert, Image, StyleSheet, Text, TextInput, View } from "react-native"
 
-export default function SignUp(){
+export default function SignUpScreen(){
+    const emailRef = useRef<TextInput>(null)
+    const passwordRef = useRef<TextInput>(null)
+    const confPasswordRef = useRef<TextInput>(null)
+
+    const [name, setName] = useState("")
+    const [email, setEmail] = useState("")
+    const [password, setPassword] = useState("")
+    const [confPassword, setConfPassword] = useState("")
+
+    function handleSignUp(){
+        if(!email.trim() || !password.trim())
+            return Alert.alert("Erro", "Campos não preenchidos.")
+
+        if(password != confPassword)
+            return Alert.alert("Erro","Senhas não estão iguais.")
+
+        Alert.alert(`Cadastrou com ${email}`, "Cadastro feito com sucesso!")
+    }
 
     return (
-        <KeyboardAvoidingView style={{ flex: 1, }} behavior={Platform.select({ ios: "padding", android: "height"})}>
-            <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                <View style={styles.container}>
-                    <Image
-                        source={require("@/assets/login.jpg")}
-                        style={styles.illustration}
-                    />
+        <AuthLayout>
+            <Image
+                source={require("@/assets/signup.webp")}
+                style={styles.illustration}
+            />
 
-                    <Text style={styles.title}>Cadastre-se</Text>
-                    <Text style={styles.subtitle}>Faça sua conta já!</Text>
+            <Text style={styles.title}>Cadastre-se</Text>
+            <Text style={styles.subtitle}>Crie sua conta com e-mail e senha.</Text>
 
-                    <View style={styles.form}>
-                        <Input placeholder="Nome" />
-                        <Input placeholder="E-mail" keyboardType="email-address"/>
-                        <Input placeholder="Senha" secureTextEntry/>
-                        <Input placeholder="Confirmar Senha" secureTextEntry/>
-                    </View>
-
-                    <Button label="Cadastrar" />
+            <View style={styles.form}>
+                <Input 
+                    placeholder="Nome"
+                    onChangeText={setName}
                     
-                    <Text style={styles.footerText}>Já tem uma conta?
-                        {" "}
-                        <Link href="/" style={styles.footerLink}>
-                            Entre aqui.
-                        </Link>
-                    </Text>
-                </View>
-            </ScrollView>
-        </KeyboardAvoidingView>
+                    returnKeyType="next"
+                    submitBehavior="submit"
+                    onSubmitEditing={ () => emailRef.current?.focus() }
+                />
+
+                <Input 
+                    ref={emailRef}
+                    placeholder="E-mail" 
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    onChangeText={setEmail}
+                    
+                    returnKeyType="next"
+                    submitBehavior="submit"
+                    onSubmitEditing={ () => passwordRef.current?.focus() }
+                />
+                
+                <Input 
+                    ref={passwordRef}
+                    placeholder="Senha"
+                    isPassword
+                    secureTextEntry 
+                    onChangeText={setPassword}
+
+                    returnKeyType="next"
+                    submitBehavior="submit"
+                    onSubmitEditing={ () => confPasswordRef.current?.focus() }
+                />
+
+                <Input
+                    ref={confPasswordRef}
+                    placeholder="Confirmar senha"
+                    isPassword
+                    secureTextEntry
+                    onChangeText={setConfPassword}
+                    
+                    returnKeyType="done"
+                    onSubmitEditing={handleSignUp}
+                />
+
+                <Button label="Entrar" onPress={handleSignUp}/>
+
+                <Text style={styles.footerText}>
+                    Já tem uma conta?{" "}
+                    <Link href="/" style={styles.footerLink}>
+                        Entre aqui.
+                    </Link>
+                </Text>
+            </View>
+        </AuthLayout>
     )
 }
 
 const styles = StyleSheet.create({
-    container:{
-        flex: 1,
-        backgroundColor: "#FDFDFD",
-        padding: 32
-    },
     illustration:{
         width: "100%",
-        height: 330,
-        resizeMode: "contain",
-        marginTop: 62
+        height: 300,
+        resizeMode: "contain"
     },
     title:{
         fontSize: 32,
@@ -66,7 +115,7 @@ const styles = StyleSheet.create({
         color: "#585860"
     },
     footerLink:{
-        color: "#032AD7",
+        color: "#9849C1",
         fontWeight: 700
     }
 })
